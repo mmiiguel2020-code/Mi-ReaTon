@@ -1,0 +1,88 @@
+================================================================================
+RESUMEN: INSTALACIÓN Y PRUEBAS DE REA (Reverse Engineer Anything)
+Fecha: 19 octubre 2026 · Máquina: miguel-vnjh1502 (Debian 13 trixie, x86_64)
+================================================================================
+
+1. QUÉ SE INSTALÓ (todo lo permanente vive en ~/herramientas)
+--------------------------------------------------------------------------------
+  rea-agents 6.7.0    ~/herramientas/rea-agents            (282 MB)
+  JDK Temurin 21.0.12.1  ~/herramientas/jdk                (544 MB)
+  Ghidra 12.1.4       ~/herramientas/ghidra_12.1.4_PUBLIC  (882 MB)
+  Wakaru 1.14.0       ~/herramientas/wakaru               ( 26 MB)
+  Entorno de referencia  ~/herramientas/rea-env/rea-env.sh
+
+  Skill REA: ~/.agents/skills/reverse-engineer-anything  (versión 42, aligned)
+
+2. REGISTRO EN DEEPSEEK HARNESS
+--------------------------------------------------------------------------------
+  Archivo: ~/.dsh/cordis.patch.yml
+  Backups: ~/.dsh/cordis.patch.yml.bak-20261019-163610
+           ~/.dsh/cordis.patch.yml.bak-wakaru-20261019-164222
+
+  Entry: id rea-mcp → servidor MCP "rea" por stdio:
+    command: /usr/bin/node
+    args:    ~/herramientas/rea-agents/scripts/rea.mjs mcp
+    env:
+      GHIDRA_INSTALL_DIR = ~/herramientas/ghidra_12.1.4_PUBLIC
+      JAVA_HOME          = ~/herramientas/jdk/jdk-21.0.12.1+1
+      REA_WAKARU_COMMAND = ~/herramientas/wakaru/node_modules/@wakaru/cli-linux-x64/wakaru
+      PATH (con jdk/bin primero, sin ~/.opencode/bin para evitar java ajeno)
+
+  Verificación: `rea doctor --client dsh` → healthy: true, ghidra available 12.1.4,
+  java 21.0.12.1 aceptado, registración dsh "aligned".
+
+3. QUÉ FUNCIONA BIEN (probado)
+--------------------------------------------------------------------------------
+  - Análisis estático de paquetes JS/TS del GUI: ui-chat, api-session-controller,
+    dsh-session, dsh-compaction, dsh-commands, dsh-llm-retry, dsh-tools.
+    Todos con 0 fallos de parseo.
+  - Wakaru: bundle Vite de 940 KB en 1 línea → 47.368 líneas legibles en 2,3 s.
+  - Herramientas sin motor: Rust/Go metadata, PE resources, Electron fuses,
+    SQLite, pcaps/HAR, APK (Flutter/Dart AOT).
+
+4. QUÉ NO FUNCIONA (con causa observada)
+--------------------------------------------------------------------------------
+  a) analyze_javascript_application sobre el bundle monolítico del GUI
+     → "worker exhausted its heap" (límite 1 GiB). Subir el heap lo cuelga.
+     Conclusión: analizar por paquetes, no el bundle entero.
+
+  b) Observación en vivo del GUI (127.0.0.1:3080)
+     → GET / devuelve 401: hace falta la URL con token que imprime `dsh web`.
+     Los estáticos SÍ se sirven sin token (/assets/*.js = 200).
+
+  c) Ghidra vía REA con /usr/bin/node (Debian, DWARF completo) y con el node
+     oficial de nodejs.org (también trae debug_info; stripped → 133 MB):
+     · Con DWARF: import lentísimo.
+     · Sin DWARF: llega a "ANALYZING all memory and code" y a los 5,5 min sigue
+       en EntryPointAnalyzer.fixDummyFunctionBodies (~1,1 GB RSS).
+     · REA no devuelve resultados hasta que el auto-análisis termina.
+     Conclusión: Ghidra sirve para binarios medianos, no para Node entero.
+
+  d) Ghidra importando .js: este build no trae loader de JavaScript.
+
+  e) sudo no funciona en esta máquina (no new privileges / sudo.conf uid 65534),
+     por eso todo se instaló como usuario en ~/herramientas.
+
+5. HALLAZGOS SOBRE EL PROPIO GUI (de los análisis)
+--------------------------------------------------------------------------------
+  - Eventos de sesión: turn/start → step/start → user/message →
+    assistant/message (+tool/call, tool/result, step/end) → turn/end (reason).
+  - TurnEndReason: completed | aborted | blocked | error | max-tokens |
+    interrupted (frío) | forked (solo fork seed).
+  - Nodos del chat: assistant-step, turn-process, turn-tail, compaction,
+    command, model-retry, tool-call (árbol PTC, máx. 256 niveles), unknown.
+  - Contrato session.prompt/follow/control en dsh-api-session-controller.
+
+6. PENDIENTE / PRÓXIMOS PASOS POSIBLES
+--------------------------------------------------------------------------------
+  - Probar Ghidra con un binario mediano (plugin .so de Ardour, REAPER).
+  - Captura en vivo del GUI con Chrome + CDP + URL con token.
+  - Opcionales sin instalar: pwntools (inspect_binary_layout), tshark (pcaps),
+    JADX (APKs).
+
+7. LIMPIEZA HECHA
+--------------------------------------------------------------------------------
+  Borrados: caches npx temporales en el workspace, /tmp/reatest-*,
+  /tmp/node-*, /tmp/miguel-ghidra. Sin procesos java huérfanos.
+
+================================================================================

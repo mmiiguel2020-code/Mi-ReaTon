@@ -1,0 +1,15 @@
+- insert:
+    - id: rea-mcp
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: rea
+        transport: stdio
+        command: /usr/bin/node
+        args:
+          - /home/miguel/herramientas/rea-agents/scripts/rea.mjs
+          - mcp
+        env:
+          GHIDRA_INSTALL_DIR: /home/miguel/herramientas/ghidra_12.1.4_PUBLIC
+          JAVA_HOME: /home/miguel/herramientas/jdk/jdk-21.0.12.1+1
+          REA_WAKARU_COMMAND: /home/miguel/herramientas/wakaru/node_modules/@wakaru/cli-linux-x64/wakaru
+          PATH: /home/miguel/herramientas/jdk/jdk-21.0.12.1+1/bin:/home/miguel/.local/bin:/usr/local/bin:/usr/bin:/bin
