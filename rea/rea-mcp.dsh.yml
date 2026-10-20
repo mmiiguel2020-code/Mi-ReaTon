@@ -11,5 +11,11 @@
         env:
           GHIDRA_INSTALL_DIR: /home/miguel/herramientas/ghidra_12.1.4_PUBLIC
           JAVA_HOME: /home/miguel/herramientas/jdk/jdk-21.0.12.1+1
+          REA_PWNTOOLS_PYTHON: /home/miguel/herramientas/pwntools/venv/bin/python
           REA_WAKARU_COMMAND: /home/miguel/herramientas/wakaru/node_modules/@wakaru/cli-linux-x64/wakaru
+          REA_JADX_MCP_JAR: /home/miguel/herramientas/jadx-mcp/jadx-headless-mcp-0.7.1-all.jar
+          REA_APKTOOL_COMMAND: /home/miguel/herramientas/android/apktool-wrapper.sh
+          REA_BINWALK_COMMAND: /home/miguel/herramientas/binwalk-rust/bin/binwalk
+          REA_TSHARK_COMMAND: /usr/bin/tshark
+          REA_CAPINFOS_COMMAND: /usr/bin/capinfos
           PATH: /home/miguel/herramientas/jdk/jdk-21.0.12.1+1/bin:/home/miguel/.local/bin:/usr/local/bin:/usr/bin:/bin
